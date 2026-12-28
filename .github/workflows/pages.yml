@@ -16,7 +16,6 @@ concurrency:
 
 jobs:
   deploy:
-    if: hashFiles('index.html') != ''
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -25,13 +24,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Extract uploaded website archive
+        run: |
+          mkdir -p _site
+          unzip -q "three-observations-v11-sparkle (1).zip" -d _site
+          test -f _site/index.html
+          test -f _site/morning.html
+          test -f _site/silence.html
+          test -f _site/doll.html
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment
